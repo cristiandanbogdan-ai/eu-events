@@ -186,6 +186,8 @@ aside.right{position:sticky;top:12px;display:flex;flex-direction:column;gap:16px
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 .entryrow{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}.elabel{font:700 15px var(--display);display:inline-flex;align-items:center;gap:6px}.entryrow .note{margin:0;font-size:13px;color:var(--ink2)}.entryrow .seg button{white-space:nowrap}
+
+@media (min-width:821px){.wrap{grid-template-columns:minmax(0,1fr)}aside.right{grid-column:1/-1;position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}aside.right .panel:first-child svg{max-height:300px;width:auto;margin:0 auto;display:block}}
 </style>
 </head>
 <body>
