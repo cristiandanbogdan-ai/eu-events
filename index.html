@@ -188,6 +188,7 @@ aside.right{position:sticky;top:12px;display:flex;flex-direction:column;gap:16px
 .entryrow{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}.elabel{font:700 15px var(--display);display:inline-flex;align-items:center;gap:6px}.entryrow .note{margin:0;font-size:13px;color:var(--ink2)}.entryrow .seg button{white-space:nowrap}
 
 @media (min-width:821px){.wrap{grid-template-columns:minmax(0,1fr)}aside.right{grid-column:1/-1;position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}aside.right .panel:first-child svg{max-height:300px;width:auto;margin:0 auto;display:block}}
+.arc,#map .home{display:none!important}.dist{display:none!important}#sort{display:none!important}
 </style>
 </head>
 <body>
@@ -212,14 +213,14 @@ aside.right{position:sticky;top:12px;display:flex;flex-direction:column;gap:16px
       
       <h2 id="count">0 events</h2>
       <div class="seg" id="view" role="group" aria-label="View"><button data-v="list" aria-pressed="true">List</button><button data-v="cal" aria-pressed="false">Calendar</button></div>
-      <div class="seg" id="sort" role="group" aria-label="Sort"><button data-v="date" aria-pressed="true">By date</button><button data-v="dist" aria-pressed="false">Nearest</button></div>
+      <div class="seg" id="sort" role="group" aria-label="Sort"><button data-v="date" aria-pressed="true">By date</button></div>
     </div>
     <div id="out"></div>
   </main>
 
   <aside class="right">
     <div class="panel">
-      <svg id="map" role="img" aria-label="Map of filtered events with lines from Timișoara"></svg>
+      <svg id="map" role="img" aria-label="Map of filtered events"></svg>
       <div class="maptip" id="maptip">Tap a pin to jump to the event.</div>
     </div>
     <div class="panel"><h2>Results at a glance</h2><div class="glance" id="glance"></div></div>
@@ -265,7 +266,7 @@ const inMonth=(e,k)=>{const[a,b]=mRange(k);return e.S.getTime()<=b&&e.E.getTime(
 
 let st={tab:'fin',month:months[0]||'all',subs:new Set([...SUBS.fin,...SUBS.photo]),dist:new Set(),region:'all',fee:'any',q:'',view:'list',sort:'date'};
 try{const s=JSON.parse(localStorage.getItem('eee-state')||'null');if(s){Object.assign(st,s,{subs:new Set(s.subs),dist:new Set(s.dist)});if(st.month!=='all'&&!months.includes(st.month))st.month=months[0];}}catch(_){}
-window.__stReady=true;
+window.__stReady=true;st.sort='date';
 const save=()=>{try{localStorage.setItem('eee-state',JSON.stringify(Object.assign({},st,{subs:[...st.subs],dist:[...st.dist]})))}catch(_){}};
 
 const $=id=>document.getElementById(id);
@@ -286,7 +287,7 @@ function base(e,skip){ // all filters except month (and optionally one)
   if(st.q){const q=st.q.toLowerCase();if(!(e.t+' '+e.d+' '+e.city+' '+(CN[e.cc]||e.cc)+' '+e.sub).toLowerCase().includes(q))return false}
   return true;
 }
-const visible=()=>EV.filter(e=>base(e)&&(st.month==='all'||inMonth(e,st.month))).sort(st.sort==='dist'?(a,b)=>a.km-b.km||a.S-b.S:(a,b)=>a.S-b.S||a.km-b.km);
+const visible=()=>EV.filter(e=>base(e)&&(st.month==='all'||inMonth(e,st.month))).sort((a,b)=>a.S-b.S||a.t.localeCompare(b.t));
 
 function renderMonths(){
   const all=EV.filter(e=>base(e)).length;
@@ -304,11 +305,11 @@ function card(e){return '<article class="ev" id="ev-'+e.id+'" style="--c:var('+e
  '<div><h3><a href="'+esc(e.src)+'" target="_blank" rel="noopener">'+esc(e.t)+'</a></h3><p class="d">'+esc(e.d)+'</p>'+
  '<div class="meta"><span>'+pinI+esc(e.city)+', '+esc(CN[e.cc]||e.cc)+'</span><span>'+calI+fmtRange(e)+'</span><span>'+userI+esc(e.acc)+'</span></div></div>'+
  '<div class="side"><span class="pill cat">'+esc(e.sub)+'</span>'+feePill(e)+(e.tbc?'<span class="pill tbc">Dates TBC</span>':'')+(e.isNew?'<span class="pill new" title="Found by Refresh">New</span>':'')+(e.upd?'<span class="pill upd" title="'+esc(e.note||'Updated by Refresh')+'">Updated</span>':'')+
- '<span class="fee">'+esc(e.fee)+'</span><span class="dist">'+e.km.toLocaleString('en')+' km from Timișoara</span><a class="src" href="'+esc(e.src)+'" target="_blank" rel="noopener">Source ↗</a></div></article>'}
+ '<span class="fee">'+esc(e.fee)+'</span><a class="src" href="'+esc(e.src)+'" target="_blank" rel="noopener">Source ↗</a></div></article>'}
 
 function renderList(list){
   if(!list.length)return '<div class="empty">No events match. Widen the month or entry filter.</div>';
-  if(st.month!=='all'||st.sort==='dist')return list.map(card).join('');
+  if(st.month!=='all')return list.map(card).join('');
   let h='';for(const k of months){const sub=list.filter(e=>inMonth(e,k)&&monthKey(e)===k);if(!sub.length)continue;const[y,m]=k.split('-').map(Number);h+='<div class="mhead">'+MNL[m-1]+' '+y+'<span>'+sub.length+' event'+(sub.length>1?'s':'')+'</span></div>'+sub.map(card).join('')}return h;
 }
 function monthKey(e){const a=new Date(Math.max(e.S.getTime(),today));return a.getUTCFullYear()+'-'+String(a.getUTCMonth()+1).padStart(2,'0')}
@@ -361,7 +362,7 @@ function render(){
   $('region').value=st.region;if($('q').value!==st.q)$('q').value=st.q;
   save();
 }
-function go(id){if(st.view==='cal'){st.view='list';render()}let el=document.getElementById('ev-'+id);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),1600);const e=EV.find(x=>x.id===id);$('maptip').textContent=e.t+' · '+e.city+' · '+e.km.toLocaleString('en')+' km'}
+function go(id){if(st.view==='cal'){st.view='list';render()}let el=document.getElementById('ev-'+id);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),1600);const e=EV.find(x=>x.id===id);$('maptip').textContent=e.t+' · '+e.city}
 
 
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-tab],[data-m],[data-s],[data-go],#fee button,#view button,#sort button');if(!t)return;
