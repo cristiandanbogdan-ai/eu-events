@@ -187,8 +187,9 @@ aside.right{position:sticky;top:12px;display:flex;flex-direction:column;gap:16px
 
 .entryrow{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}.elabel{font:700 15px var(--display);display:inline-flex;align-items:center;gap:6px}.entryrow .note{margin:0;font-size:13px;color:var(--ink2)}.entryrow .seg button{white-space:nowrap}
 
-@media (min-width:821px){.wrap{grid-template-columns:minmax(0,1fr)}aside.right{grid-column:1/-1;position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}aside.right .panel:first-child svg{max-height:300px;width:auto;margin:0 auto;display:block}}
+@media (min-width:821px){.wrap{grid-template-columns:minmax(0,1fr)}aside.right{grid-column:1/-1;position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}aside.right #map{height:300px!important;width:100%}}
 .arc,#map .home{display:none!important}.dist{display:none!important}#sort{display:none!important}
+@media (min-width:821px){aside.right{order:-1}main.list{order:0}.entryrow{order:-2}}
 </style>
 </head>
 <body>
@@ -224,7 +225,7 @@ aside.right{position:sticky;top:12px;display:flex;flex-direction:column;gap:16px
       <div class="maptip" id="maptip">Tap a pin to jump to the event.</div>
     </div>
     <div class="panel"><h2>Results at a glance</h2><div class="glance" id="glance"></div></div>
-    <div class="panel"><h2>Top destinations</h2><div id="dests"></div></div>
+    
   </aside>
 </div>
 
@@ -345,8 +346,7 @@ function renderMap(list){
 function renderGlance(list){
   const subs=[...SUBS.fin,...SUBS.photo].map(s=>[s,list.filter(e=>e.sub===s).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,4);
   $('glance').innerHTML=subs.length?subs.map(([s,n])=>'<div class="gt" style="--c:var('+SUBCOL[s]+')"><b>'+n+'</b><span>'+esc(s)+'</span></div>').join(''):'<span class="note">Nothing to count.</span>';
-  const c={};list.forEach(e=>{const k=e.city.replace(/ \(.*\)/,'');c[k]=(c[k]||0)+1});const top=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,5),mx=top.length?top[0][1]:1;
-  $('dests').innerHTML=top.map(([k,n])=>'<div class="dest"><span>'+esc(k)+'</span><span class="b" style="width:'+Math.max(8,n/mx*100)+'%"></span><span class="v">'+n+'</span></div>').join('')||'<span class="note">—</span>';
+  ;
 }
 
 function render(){
